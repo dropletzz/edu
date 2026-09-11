@@ -1,0 +1,118 @@
+
+<html>
+    <head>
+        <style>
+            .gatto-random {
+                text-align: center;
+            }
+
+            #gatto {
+                width: 350px;
+            }
+
+            #preferiti {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+            }
+
+            #preferiti img {
+                height: 200px;
+                margin: 15px;
+            }
+
+            .preferiti-titolo .button {
+                float: right;
+            }
+
+            .button {
+                background-color: rebeccapurple;
+                color: aliceblue;
+                font-size: 18px;
+                padding: 6px;
+                border-radius: 3px;
+                cursor: pointer;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="gatto-random">
+            <span class="button" onclick="nuovoGatto()">Nuovo gatto</span>
+            <span class="button" onclick="aggiungiAiPreferiti()">Aggiungi ai preferiti</span>
+            <br/><br/>
+            <img id="gatto" src="" alt="">
+        </div>
+
+        <div class="preferiti-contenitore">
+            <h2 class="preferiti-titolo">
+                Preferiti
+                <span class="button" onclick="svuotaPreferiti()">Svuota lista</span>
+            </h2>
+            <div id="preferiti">
+            </div>
+        </div>
+
+
+        <script>
+            // variabile globale che contiene la lista di url delle immagini di gatti
+            let gatti = recuperaPreferiti();
+            stampaPreferiti();
+            nuovoGatto();
+
+            async function nuovoGatto() {
+                const url = "https://cataas.com/cat?json=true";
+                
+                try {
+                    // faccio una richiesta http GET
+                    const response = await fetch(url);
+                    // faccio il parsing della risposta come JSON
+                    const catData = await response.json();
+
+                    // costruisco l'URL dell'immagine e la inserisco nella pagina
+                    const imageUrl = "https://cataas.com/cat/" + catData.id;
+                    const img = document.getElementById("gatto");
+                    img.src = imageUrl;
+                } catch (error) {
+                    console.log("Errore chiamata GET", error.message);
+                }
+            }
+
+            function aggiungiAiPreferiti() {
+                const img = document.getElementById("gatto");
+                gatti.unshift(img.src); // aggiungi in testa all'array
+                salvaPreferiti();
+                stampaPreferiti();
+            }
+
+            function svuotaPreferiti() {
+                gatti = [];
+                salvaPreferiti();
+                stampaPreferiti();
+            }
+
+            // aggiorna la lista di gatti preferiti
+            function stampaPreferiti() {
+                const divPreferiti = document.getElementById("preferiti");
+                divPreferiti.textContent = ''; // svuoto elenco di preferiti
+                gatti.forEach(urlGatto => { // ricreo tutto l'elenco
+                    const nuovaImg = document.createElement("img");
+                    nuovaImg.src = urlGatto;
+                    divPreferiti.appendChild(nuovaImg);
+                });
+            }
+
+            // salva lista gatti nel localStorage
+            function salvaPreferiti() {
+                localStorage.setItem("preferiti", JSON.stringify(gatti));
+            }
+
+            // recupera lista gatti dal localStorage
+            function recuperaPreferiti() {
+                let preferiti = localStorage.getItem("preferiti");
+                if (!preferiti) return [];
+                return JSON.parse(preferiti);
+            }
+        </script>
+    </body>
+</html>
